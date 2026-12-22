@@ -299,7 +299,8 @@ class VideoSource:
 
 
 def encode_frames(frames, out_path: str, fps: int = FPS, crf: int = 18,
-                  audio_path: str | None = None, audio_bitrate: int = 192):
+                  audio_path: str | None = None, audio_bitrate: int = 192,
+                  threads: int = 0):
     """把 BGR 帧序列编码成 mp4。frames 可以是 list 或生成器。
 
     走 stdin 管道直送 ffmpeg（rawvideo），不落 PNG 序列，快且不占盘。
@@ -312,6 +313,8 @@ def encode_frames(frames, out_path: str, fps: int = FPS, crf: int = 18,
         cmd += ["-i", audio_path]
     cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
             "-pix_fmt", "yuv420p"]
+    if threads:
+        cmd += ["-threads", str(threads)]
     if audio_path:
         cmd += ["-c:a", "aac", "-b:a", f"{audio_bitrate}k", "-shortest"]
     cmd += ["-movflags", "+faststart", out_path]
